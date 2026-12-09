@@ -1,0 +1,10 @@
+pandas
+numpy
+torch
+transformers>=4.44
+sentence-transformers
+pymilvus>=2.4      # includes Milvus Lite (local file-based Milvus)
+tqdm
+datasets           # only for the Hub fallback
+opik               # optional: Opik LLM-judge metrics
+jupyter

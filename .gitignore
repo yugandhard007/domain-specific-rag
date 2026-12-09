@@ -1,0 +1,9 @@
+data/*.csv
+*.db
+milvus*.db
+secrets.env
+.env
+stage5_*.json*
+.ipynb_checkpoints/
+__pycache__/
+.DS_Store
