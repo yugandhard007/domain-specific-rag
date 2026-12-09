@@ -2,6 +2,10 @@
 
 A production-style retrieval-augmented generation (RAG) pipeline that answers questions about the Hugging Face ecosystem (Transformers, Datasets, Gradio, Optimum, …) from its documentation. It **cites its sources, refuses when the docs don't contain the answer, and measures itself.**
 
+**Walk-through:** a short captioned tour of this case study ([full video](assets/walkthrough.mp4)).
+
+![Walk-through](assets/walkthrough.gif)
+
 ![Milvus](https://img.shields.io/badge/Milvus_Lite-vector_DB-00A1EA) ![BGE](https://img.shields.io/badge/BAAI%2Fbge--small--en--v1.5-embeddings-orange) ![Qwen](https://img.shields.io/badge/Qwen2.5--1.5B--Instruct-generator-6f42c1) ![CPU/GPU](https://img.shields.io/badge/runs_on-CPU_or_GPU-555)
 
 ## Architecture
