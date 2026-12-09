@@ -2,7 +2,7 @@
 
 A production-style retrieval-augmented generation (RAG) pipeline that answers questions about the Hugging Face ecosystem (Transformers, Datasets, Gradio, Optimum, …) from its documentation. It **cites its sources, refuses when the docs don't contain the answer, and measures itself.**
 
-![Milvus](https://img.shields.io/badge/Milvus_Lite-vector_DB-00A1EA) ![BGE](https://img.shields.io/badge/BAAI%2Fbge--small--en--v1.5-embeddings-orange) ![Qwen](https://img.shields.io/badge/Qwen2.5--1.5B--Instruct-generator-6f42c1) ![CPU](https://img.shields.io/badge/runs_on-CPU_only-555)
+![Milvus](https://img.shields.io/badge/Milvus_Lite-vector_DB-00A1EA) ![BGE](https://img.shields.io/badge/BAAI%2Fbge--small--en--v1.5-embeddings-orange) ![Qwen](https://img.shields.io/badge/Qwen2.5--1.5B--Instruct-generator-6f42c1) ![CPU/GPU](https://img.shields.io/badge/runs_on-CPU_or_GPU-555)
 
 ## Architecture
 ```
@@ -24,16 +24,20 @@ HF docs (2,647 pages) ─► sliding-window chunker (1000 chars / 200 overlap, l
 | **Secrets** | Nothing is hard-coded. `get_secret()` reads from the environment or an untracked `secrets.env`, and every key is optional |
 
 ## Results
-From the most recent full run (CPU, Qwen2.5-1.5B):
+From the latest full run (Colab, Tesla T4 GPU, Qwen2.5-1.5B-Instruct in float16). The notebook in this repo is saved **with all outputs**, so every number below can be checked cell by cell.
 
 | Check | Result |
 |---|---|
-| Index | 500 docs → 5,535 chunks → 5,535 vectors inserted (verified), 384-d, IP metric |
-| Guardrails | out-of-scope and unanswerable questions handled **100%** |
-| Hallucination (judge, answered questions) | **0.00** |
+| Index | 500 docs → 5,535 chunks → 5,535 vectors inserted and verified (384-d, inner product) |
+| Retrieval, self-retrieval (200 chunks) | Hit@1 0.78 · Hit@5 0.915 · Hit@10 0.945 |
+| Retrieval, labelled set (12 questions) | MRR 0.80 · precision@3 0.50 · doc-level hit@5 0.80 |
+| Retrieval latency (embed + search, top-5) | median 17.7 ms · p95 21.3 ms |
+| Guardrails | out-of-scope and unanswerable questions refused **100%** (score threshold 0.655) |
+| Answer quality (LLM judge, answered questions) | relevance 0.75 · hallucination **0.00** · unsupported numbers 0 |
+| Generation latency | median 3.2 s per answer |
 | Pre-declared quality thresholds passed | **6 / 8** |
 
-> Re-running the notebook prints every metric in the evaluation stage: precision@k, recall@k, MRR, hit@k at k = 1/3/5/10, and per-query diagnosis. The notebook in this repo is saved without outputs.
+The two misses are both retrieval recall on broad questions: normalised recall@5 is 0.42 against a 0.50 target, and doc-level hit@5 is 0.80 against 0.90. The per-query diagnosis in Stage 5 shows these questions have many relevant pages (median 11 chunks), so the next step is hybrid (BM25 + dense) retrieval or a re-ranker, not a bigger generator.
 
 ## Run it
 ```bash
